@@ -50,6 +50,11 @@ def dong_from_addr(addr):
     return None
 
 
+# 운영 주체가 삭제를 요청한 업체(사업자등록번호). 재생성돼도 다시 나오지 않게 여기서 제외한다.
+MANUAL_EXCLUDE = {
+    "2480202211",  # 미인터내셔날 — 2026-12-02 대표 메일 요청(우아상권·우아건설 정보 비공개·삭제)
+}
+
 MIN_YEAR = 2008  # 폐업 정보가 없어 오래된 등록분은 제외 (용량 한도 + 정확도)
 
 
@@ -60,7 +65,7 @@ def main():
     by_biz = defaultdict(list)
     for e in events:
         biz = str(e.get("ncrMasterNum") or "").strip().zfill(10)
-        if biz == "0000000000":
+        if biz == "0000000000" or biz in MANUAL_EXCLUDE:
             continue
         by_biz[biz].append(e)
 
